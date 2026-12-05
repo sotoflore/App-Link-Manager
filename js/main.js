@@ -16,12 +16,18 @@ import { renderDashboard } from './views/dashboard.js';
 import { renderResources, renderFavorites } from './views/resource-list.js';
 import { renderCollections } from './views/collections.js';
 import { renderCollectionDetail } from './views/collection-detail.js';
+import { registerServiceWorker, setupInstallPrompt, watchConnection } from './pwa.js';
+import { offlineCache } from './services/offline-cache.js';
+import { toast } from './components/toast.js';
+import { detectTypeFromUrl } from './constants/resource-types.js';
 
 /* ---------- Elementos raíz ---------- */
 const appEl = document.getElementById('app');
 const loginEl = document.getElementById('login');
 const viewEl = document.getElementById('view');
 const searchEl = document.getElementById('global-search');
+const offlinePill = document.getElementById('offline-pill');
+let isOffline = false;
 
 /* ---------- Rutas ---------- */
 const VIEWS = {
@@ -46,6 +52,7 @@ function renderView() {
   const route = router.current;
   if (!route) return;
   renderSidebar(state, route);
+  offlinePill.hidden = !(state.offline || isOffline);
 
   if (state.status === 'loading' && !state.resources.length) {
     render(viewEl, skeletonGrid());
@@ -126,11 +133,14 @@ async function startApp() {
   loginEl.hidden = true;
   appEl.hidden = false;
   router.start();
-  await dataService.loadAll().catch(() => {});
+  const result = await dataService.loadAll().catch(() => null);
+  if (result?.fromCache) toast.info('Sin conexión: mostrando tus datos guardados (solo lectura).');
+  if (result) runLaunchIntent();
 }
 
 function logout() {
   auth.clear();
+  offlineCache.clear();
   store.setState({ resources: [], collections: [], categories: [], status: 'idle' });
   showLogin();
 }
@@ -220,6 +230,52 @@ function bindGlobalEvents() {
   window.addEventListener('app:unauthorized', logout);
 }
 
+/* ---------- Accesos directos y "Compartir con" (PWA) ---------- */
+/**
+ * Lee la intención de apertura desde la URL (?shortcut=… o los parámetros del
+ * share target) y limpia la barra de direcciones. Se ejecuta tras cargar datos.
+ */
+let launchIntent = null;
+
+function captureLaunchIntent() {
+  const params = new URLSearchParams(location.search);
+  if (![...params.keys()].length) return;
+  const text = params.get('text') || '';
+  const sharedUrl = params.get('url') || text.match(/https?:\/\/\S+/)?.[0] || '';
+
+  if (params.get('shortcut') === 'new-resource') launchIntent = { defaults: {} };
+  else if (sharedUrl) {
+    launchIntent = {
+      defaults: {
+        url: sharedUrl,
+        title: params.get('title') || '',
+        description: text.replace(sharedUrl, '').trim(),
+        type: detectTypeFromUrl(sharedUrl) || 'other',
+      },
+    };
+  }
+  history.replaceState(null, '', location.pathname + location.hash);
+}
+
+function runLaunchIntent() {
+  if (!launchIntent) return;
+  const { defaults } = launchIntent;
+  launchIntent = null;
+  actions.openResource(null, defaults);
+}
+
+/** Guarda una copia local cada vez que cambian los datos (para uso offline). */
+function syncOfflineSnapshot() {
+  let last = {};
+  store.subscribe((state) => {
+    if (state.status !== 'ready' || state.offline) return;
+    const { resources, collections, categories } = state;
+    if (resources === last.resources && collections === last.collections && categories === last.categories) return;
+    last = { resources, collections, categories };
+    offlineCache.save({ resources, collections, categories }, auth.isPersistent());
+  });
+}
+
 /* ---------- Arranque ---------- */
 const actions = createActions({ router, onLogout: logout, toggleTheme: () => theme.toggle() });
 let lastRouteName = null;
@@ -231,8 +287,27 @@ function init() {
   actions.bind();
   bindLogin();
   bindGlobalEvents();
+  captureLaunchIntent();
+
+  registerServiceWorker();
+  setupInstallPrompt(document.getElementById('install-btn'));
+  watchConnection({
+    onOffline: () => {
+      isOffline = true;
+      renderView();
+    },
+    onOnline: async () => {
+      isOffline = false;
+      renderView();
+      if (store.getState().offline && auth.isAuthenticated()) {
+        const result = await dataService.loadAll().catch(() => null);
+        if (result && !result.fromCache) toast.success('Conexión restablecida. Datos actualizados.');
+      }
+    },
+  });
 
   store.subscribe(renderView);
+  syncOfflineSnapshot();
   router.onChange((route) => {
     sidebarControl.close();
     renderView();

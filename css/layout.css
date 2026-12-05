@@ -17,6 +17,9 @@
   flex-direction: column;
   gap: var(--space-6);
   padding: var(--space-5) var(--space-4);
+  padding-top: max(var(--space-5), env(safe-area-inset-top));
+  padding-bottom: max(var(--space-5), env(safe-area-inset-bottom));
+  padding-left: max(var(--space-4), env(safe-area-inset-left));
   background: var(--color-surface);
   border-right: 1px solid var(--color-border);
   transform: translateX(-100%);
@@ -92,6 +95,14 @@
   color: var(--color-text-subtle);
 }
 
+.sidebar__install {
+  margin-top: auto;
+}
+
+.sidebar__install:not([hidden]) + .sidebar__footer {
+  margin-top: 0;
+}
+
 .sidebar__footer {
   margin-top: auto;
   display: flex;
@@ -115,8 +126,8 @@
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  height: var(--topbar-height);
-  padding: 0 var(--space-4);
+  height: calc(var(--topbar-height) + env(safe-area-inset-top));
+  padding: env(safe-area-inset-top) max(var(--space-4), env(safe-area-inset-right)) 0 max(var(--space-4), env(safe-area-inset-left));
   background: color-mix(in srgb, var(--color-bg) 85%, transparent);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--color-border);

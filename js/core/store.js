@@ -38,5 +38,7 @@ export const store = createStore({
   collections: [],
   categories: [],
   query: '',
+  offline: false, // true cuando se muestran datos de la copia local
+  snapshotAt: null,
   filters: { sort: 'recent' },
 });

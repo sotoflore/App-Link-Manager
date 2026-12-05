@@ -15,6 +15,11 @@ import { openCategoryForm } from '../forms/category-form.js';
 
 /** Ejecuta una operación mostrando feedback y errores de forma uniforme. */
 async function run(task, successMessage) {
+  if (store.getState().offline || !navigator.onLine) {
+    const message = 'Sin conexión: los cambios no se pueden guardar ahora.';
+    toast.error(message);
+    throw new Error(message);
+  }
   try {
     const result = await task();
     if (successMessage) toast.success(successMessage);
@@ -147,5 +152,5 @@ export function createActions({ router, onLogout, toggleTheme }) {
     });
   }
 
-  return { bind, handlers };
+  return { bind, handlers, openResource };
 }

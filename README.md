@@ -15,7 +15,11 @@ Navegador (HTML/CSS/JS)  ──POST JSON {token, action, payload}──▶  Apps
 
 ```
 ├── index.html                  Shell de la app (login + layout)
-├── assets/favicon.svg
+├── manifest.webmanifest        Manifest PWA (iconos, accesos directos, "Compartir con")
+├── sw.js                       Service Worker (caché del shell y uso sin conexión)
+├── assets/
+│   ├── favicon.svg
+│   └── icons/                  Iconos PWA (192, 512, maskable, apple-touch)
 ├── css/
 │   ├── tokens.css              Design tokens (colores, tipografía, espaciado, radios, sombras, tema oscuro)
 │   ├── base.css                Reset y estilos de elementos
@@ -24,6 +28,7 @@ Navegador (HTML/CSS/JS)  ──POST JSON {token, action, payload}──▶  Apps
 │   └── utilities.css           Utilidades puntuales
 ├── js/
 │   ├── main.js                 Composición: router + store + vistas + controladores
+│   ├── pwa.js                  Registro del SW, botón de instalación, aviso de actualización, conexión
 │   ├── config.js               Constantes (prefijo de storage, timeout, host permitido)
 │   ├── core/                   store (estado reactivo), router (hash), selectors (consultas puras)
 │   ├── services/               auth (sesión: URL + clave), api + cliente HTTP, data-service, theme
@@ -52,6 +57,7 @@ Navegador (HTML/CSS/JS)  ──POST JSON {token, action, payload}──▶  Apps
 - Búsqueda global (sin acentos), filtros por tipo y tag, ordenación.
 - Tema claro/oscuro, diseño responsive (sidebar deslizable en móvil).
 - Atajos: `/` buscar · `n` nuevo recurso · `Esc` cerrar modal.
+- **PWA**: instalable en escritorio y móvil, funciona sin conexión en modo lectura, accesos directos y "Compartir con" (ver abajo).
 
 ---
 
@@ -96,6 +102,22 @@ La URL se guarda en el navegador: las siguientes veces solo se pide la clave. Pa
 Es un sitio estático: súbelo a **GitHub Pages**, **Netlify** (arrastrar la carpeta), **Vercel** o **Cloudflare Pages**. No requiere build.
 
 ---
+
+## PWA (aplicación instalable)
+
+**Requisito:** la app debe servirse por **HTTPS** (GitHub Pages, Netlify, Vercel… lo hacen automáticamente) o desde `localhost`. Con `file://` no funciona.
+
+| Funcionalidad | Cómo funciona |
+|---|---|
+| Instalar | Chrome/Edge: botón **Instalar aplicación** del menú lateral (o el icono ⊕ de la barra de direcciones). Android: menú ⋮ → *Instalar app*. iPhone/iPad (Safari): **Compartir → Añadir a pantalla de inicio**. |
+| Sin conexión | La interfaz se guarda en caché. Tus datos se copian en el dispositivo cada vez que cambian; sin internet se muestran en **modo lectura** (indicador "Sin conexión"). Al volver la conexión se sincroniza solo. Guardar o editar requiere conexión. |
+| Accesos directos | Mantén pulsado (móvil) o clic derecho (escritorio) sobre el icono: *Nuevo recurso*, *Favoritos*, *Colecciones*. |
+| Compartir con | En **Android**, con la app instalada, comparte un link desde cualquier app (YouTube, Chrome…) y elige **LinkManager**: se abre el formulario con URL, título y tipo ya rellenos. |
+| Actualizaciones | Al publicar cambios, la app muestra **"Hay una nueva versión — Actualizar"**. |
+
+**Al publicar cambios:** si añades, renombras o eliminas archivos, actualiza la lista `APP_SHELL` en `sw.js` y sube la constante `VERSION` (`'v1'` → `'v2'`). Si solo modificas archivos existentes no hace falta: el Service Worker siempre intenta la red primero.
+
+**Privacidad:** la API (Google) nunca se guarda en caché. La copia local de datos respeta "Mantener la sesión iniciada" (si no se marca, se borra al cerrar la pestaña) y se elimina al pulsar **Salir**.
 
 ## Mantenimiento
 

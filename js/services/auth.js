@@ -42,6 +42,11 @@ export const auth = {
     sessionStorage.removeItem(TOKEN_KEY);
   },
 
+  /** true si el usuario eligió "Mantener la sesión iniciada". */
+  isPersistent() {
+    return Boolean(localStorage.getItem(TOKEN_KEY));
+  },
+
   isAuthenticated() {
     return Boolean(this.getToken() && this.getApiUrl());
   },

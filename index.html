@@ -2,11 +2,21 @@
 <html lang="es">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="description" content="LinkManager: organiza tus links y recursos en colecciones, categorías y favoritos." />
     <meta name="color-scheme" content="light dark" />
     <title>LinkManager</title>
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+
+    <!-- PWA -->
+    <link rel="manifest" href="manifest.webmanifest" />
+    <meta name="theme-color" content="#f7f7f8" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0c0c0e" media="(prefers-color-scheme: dark)" />
+    <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="LinkManager" />
 
     <!-- Evita el parpadeo de tema antes de cargar los módulos -->
     <script>
@@ -14,6 +24,8 @@
         var stored = localStorage.getItem('lm:theme');
         var dark = stored ? stored === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
         document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        var meta = document.querySelectorAll('meta[name="theme-color"]');
+        for (var i = 0; i < meta.length; i++) meta[i].setAttribute('content', dark ? '#0c0c0e' : '#f7f7f8');
       })();
     </script>
 
@@ -126,6 +138,10 @@
           <div id="sidebar-collections" class="stack" style="gap: var(--space-1)"></div>
         </section>
 
+        <button class="btn btn--block sidebar__install" type="button" id="install-btn" hidden>
+          <span data-icon="download" data-size="sm"></span> Instalar aplicación
+        </button>
+
         <div class="sidebar__footer">
           <button class="btn btn--ghost btn--sm" type="button" data-action="theme:toggle">
             <span data-icon="contrast" data-size="sm"></span> Tema
@@ -149,6 +165,7 @@
             <kbd class="kbd search__kbd" aria-hidden="true">/</kbd>
           </div>
           <div class="topbar__actions">
+            <span class="status-pill" id="offline-pill" role="status" hidden>Sin conexión</span>
             <button class="btn btn--primary" type="button" data-action="resource:create">
               <span data-icon="plus" data-size="sm"></span><span class="btn__label--hide-mobile">Nuevo recurso</span>
             </button>

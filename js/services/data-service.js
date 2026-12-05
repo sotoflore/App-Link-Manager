@@ -4,6 +4,7 @@
  */
 import { api } from './api.js';
 import { store } from '../core/store.js';
+import { offlineCache } from './offline-cache.js';
 
 const upsert = (list, entity) => {
   const index = list.findIndex((e) => e.id === entity.id);
@@ -18,12 +19,22 @@ const patchState = (key, fn) => store.setState((s) => ({ [key]: fn(s[key]) }));
 export const dataService = {
   verifyToken: () => api.call('auth.verify'),
 
+  /**
+   * Descarga todos los datos. Si no hay conexión y existe una copia local,
+   * la usa en modo lectura (offline: true).
+   */
   async loadAll() {
     store.setState({ status: 'loading', error: null });
     try {
       const data = await api.call('data.bootstrap');
-      store.setState({ ...data, status: 'ready' });
+      store.setState({ ...data, status: 'ready', offline: false, snapshotAt: null });
+      return { fromCache: false };
     } catch (error) {
+      const snapshot = error.isNetworkError ? offlineCache.load() : null;
+      if (snapshot) {
+        store.setState({ ...snapshot.data, status: 'ready', offline: true, snapshotAt: snapshot.savedAt });
+        return { fromCache: true };
+      }
       store.setState({ status: 'error', error });
       throw error;
     }
