@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="LinkManager: organiza tus links y recursos en colecciones, categorías y favoritos." />
+    <meta name="color-scheme" content="light dark" />
+    <title>LinkManager</title>
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+
+    <!-- Evita el parpadeo de tema antes de cargar los módulos -->
+    <script>
+      (function () {
+        var stored = localStorage.getItem('lm:theme');
+        var dark = stored ? stored === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      })();
+    </script>
+
+    <link rel="stylesheet" href="css/tokens.css" />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/layout.css" />
+    <link rel="stylesheet" href="css/components.css" />
+    <link rel="stylesheet" href="css/utilities.css" />
+
+    <link rel="preconnect" href="https://www.google.com" />
+    <script type="module" src="js/main.js"></script>
+  </head>
+  <body>
+    <!-- Pantalla de acceso -->
+    <main id="login" class="login" hidden>
+      <section class="login__showcase" aria-hidden="true">
+        <div class="brand brand--inverse">
+          <span class="brand__mark"><span data-icon="link" data-size="sm"></span></span>
+          LinkManager
+        </div>
+        <div class="login__pitch">
+          <h2 class="login__headline">Todo tu conocimiento, organizado en un solo lugar.</h2>
+          <ul class="login__features" role="list">
+            <li><span data-icon="folder" data-size="sm"></span> Colecciones y categorías a tu medida</li>
+            <li><span data-icon="star" data-size="sm"></span> Favoritos siempre a mano</li>
+            <li><span data-icon="search" data-size="sm"></span> Búsqueda instantánea en toda tu biblioteca</li>
+          </ul>
+        </div>
+        <p class="login__legal">© <span data-year></span> LinkManager</p>
+      </section>
+
+      <section class="login__panel">
+        <form class="login__form" id="login-form" novalidate>
+          <div class="brand login__brand-mobile">
+            <span class="brand__mark"><span data-icon="link" data-size="sm"></span></span>
+            LinkManager
+          </div>
+          <header class="stack">
+            <h1 class="login__title">Iniciar sesión</h1>
+            <p class="login__text">Bienvenido de nuevo. Ingresa tus credenciales para continuar.</p>
+          </header>
+
+          <div class="server-summary" id="login-server-summary" hidden>
+            <span data-icon="link" data-size="sm"></span>
+            <span class="server-summary__text">
+              <span class="server-summary__label">Servidor</span>
+              <span class="server-summary__value" id="login-server-value"></span>
+            </span>
+            <button class="btn btn--ghost btn--sm" type="button" id="login-change-server">Cambiar</button>
+          </div>
+
+          <div class="field" id="login-url-field">
+            <label class="field__label" for="login-url">URL del servidor</label>
+            <input class="input" id="login-url" name="apiUrl" type="url" inputmode="url" autocomplete="url" placeholder="https://" required />
+            <p class="field__error" id="login-url-error" role="alert"></p>
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="login-token">Clave de acceso</label>
+            <div class="input-group">
+              <input class="input" id="login-token" name="token" type="password" autocomplete="current-password" required />
+              <button class="icon-btn input-group__action" type="button" id="login-toggle-token" aria-label="Mostrar clave" aria-pressed="false">
+                <span data-icon="eye" data-size="sm"></span>
+              </button>
+            </div>
+            <p class="field__error" id="login-error" role="alert"></p>
+          </div>
+
+          <label class="checkbox">
+            <input type="checkbox" name="remember" checked />
+            Mantener la sesión iniciada
+          </label>
+          <button class="btn btn--primary btn--block btn--lg" type="submit">Iniciar sesión</button>
+        </form>
+      </section>
+    </main>
+
+    <!-- Aplicación -->
+    <div id="app" class="app" hidden>
+      <aside class="sidebar" id="sidebar" aria-label="Navegación principal">
+        <a class="brand" href="#/">
+          <span class="brand__mark"><span data-icon="link" data-size="sm"></span></span>
+          LinkManager
+        </a>
+
+        <nav class="sidebar__section" aria-label="Secciones">
+          <a class="nav-link" href="#/" data-route="dashboard">
+            <span data-icon="home"></span><span class="nav-link__label">Dashboard</span>
+          </a>
+          <a class="nav-link" href="#/resources" data-route="resources">
+            <span data-icon="layers"></span><span class="nav-link__label">Recursos</span>
+            <span class="nav-link__count" data-count="resources"></span>
+          </a>
+          <a class="nav-link" href="#/favorites" data-route="favorites">
+            <span data-icon="star"></span><span class="nav-link__label">Favoritos</span>
+            <span class="nav-link__count" data-count="favorites"></span>
+          </a>
+          <a class="nav-link" href="#/collections" data-route="collections">
+            <span data-icon="folder"></span><span class="nav-link__label">Colecciones</span>
+          </a>
+        </nav>
+
+        <section class="sidebar__section" aria-labelledby="sidebar-collections-title">
+          <h2 class="sidebar__heading" id="sidebar-collections-title">
+            Mis colecciones
+            <button class="icon-btn" type="button" data-action="collection:create" aria-label="Nueva colección">
+              <span data-icon="plus" data-size="sm"></span>
+            </button>
+          </h2>
+          <div id="sidebar-collections" class="stack" style="gap: var(--space-1)"></div>
+        </section>
+
+        <div class="sidebar__footer">
+          <button class="btn btn--ghost btn--sm" type="button" data-action="theme:toggle">
+            <span data-icon="contrast" data-size="sm"></span> Tema
+          </button>
+          <button class="btn btn--ghost btn--sm" type="button" data-action="auth:logout">
+            <span data-icon="logout" data-size="sm"></span> Salir
+          </button>
+        </div>
+      </aside>
+      <div class="sidebar-backdrop" data-action="sidebar:close"></div>
+
+      <div class="main">
+        <header class="topbar">
+          <button class="icon-btn icon-btn--lg topbar__menu" type="button" data-action="sidebar:open" aria-label="Abrir menú">
+            <span data-icon="menu"></span>
+          </button>
+          <div class="search topbar__search" role="search">
+            <span data-icon="search" data-size="sm"></span>
+            <label class="sr-only" for="global-search">Buscar recursos</label>
+            <input class="input" id="global-search" type="search" placeholder="Buscar por título, URL, tag…" autocomplete="off" />
+            <kbd class="kbd search__kbd" aria-hidden="true">/</kbd>
+          </div>
+          <div class="topbar__actions">
+            <button class="btn btn--primary" type="button" data-action="resource:create">
+              <span data-icon="plus" data-size="sm"></span><span class="btn__label--hide-mobile">Nuevo recurso</span>
+            </button>
+          </div>
+        </header>
+
+        <main id="view" class="view" tabindex="-1" aria-live="polite"></main>
+      </div>
+    </div>
+
+    <dialog id="modal" class="modal" aria-labelledby="modal-title"></dialog>
+    <div id="toasts" class="toasts" role="status" aria-live="polite"></div>
+  </body>
+</html>

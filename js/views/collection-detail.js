@@ -1,0 +1,126 @@
+/**
+ * Detalle de colección: recursos organizados por categorías.
+ * La categoría activa vive en la URL (?category=id) para que sea enlazable.
+ */
+import { html } from '../utils/dom.js';
+import { icon } from '../components/icons.js';
+import { pageHeader, emptyState, resourceGrid, chip } from '../components/ui.js';
+import { findById, getCategoriesOf, getResourcesOf, queryResources } from '../core/selectors.js';
+import { sortSelect } from './resource-list.js';
+import { toneVar } from '../constants/collection-colors.js';
+import { plural } from '../utils/format.js';
+
+const UNCATEGORIZED = 'none';
+
+function groupSection({ category, resources, index, total, collectionId }) {
+  const isReal = Boolean(category);
+  const title = isReal ? category.name : 'Sin categoría';
+  return html`
+    <section class="group" aria-label="${title}">
+      <header class="group__header">
+        <h2 class="group__title">${title}</h2>
+        <span class="group__count">${resources.length}</span>
+        <div class="group__actions">
+          <button class="icon-btn" type="button" data-action="resource:create" data-collection="${collectionId}" data-category="${category?.id || ''}" aria-label="Añadir recurso a ${title}">${icon('plus', 'sm')}</button>
+          ${isReal &&
+          html`
+            <button class="icon-btn" type="button" data-action="category:move" data-id="${category.id}" data-direction="-1" aria-label="Subir categoría" ${index === 0 ? 'disabled' : ''}>${icon('arrowUp', 'sm')}</button>
+            <button class="icon-btn" type="button" data-action="category:move" data-id="${category.id}" data-direction="1" aria-label="Bajar categoría" ${index === total - 1 ? 'disabled' : ''}>${icon('arrowDown', 'sm')}</button>
+            <button class="icon-btn" type="button" data-action="category:edit" data-id="${category.id}" aria-label="Renombrar categoría">${icon('edit', 'sm')}</button>
+            <button class="icon-btn icon-btn--danger" type="button" data-action="category:delete" data-id="${category.id}" aria-label="Eliminar categoría">${icon('trash', 'sm')}</button>
+          `}
+        </div>
+      </header>
+      ${resources.length
+        ? resourceGrid(resources)
+        : html`<p class="text-sm text-muted">Sin recursos en esta categoría.</p>`}
+    </section>
+  `;
+}
+
+export function renderCollectionDetail(state, route) {
+  const collection = findById(state.collections, route.params.id);
+  if (!collection) {
+    return emptyState({
+      iconName: 'folder',
+      title: 'Colección no encontrada',
+      text: 'Puede que se haya eliminado.',
+      action: html`<a class="btn" href="#/collections">${icon('arrowLeft', 'sm')} Volver a colecciones</a>`,
+    });
+  }
+
+  const categories = getCategoriesOf(state, collection.id);
+  const all = getResourcesOf(state, collection.id);
+  const filters = { query: state.query, sort: state.filters.sort };
+  const visible = queryResources(all, filters);
+  const active = route.query.category || 'all';
+  const validCategoryIds = new Set(categories.map((c) => c.id));
+  const byCategory = (id) => visible.filter((r) => (id === UNCATEGORIZED ? !validCategoryIds.has(r.categoryId) : r.categoryId === id));
+  const countAll = (id) => all.filter((r) => (id === UNCATEGORIZED ? !validCategoryIds.has(r.categoryId) : r.categoryId === id)).length;
+  const uncategorizedCount = countAll(UNCATEGORIZED);
+  const base = `#/collections/${collection.id}`;
+
+  const header = html`
+    <div style="--tone: ${toneVar(collection.color)}">
+      <a class="btn btn--ghost btn--sm" href="#/collections" style="margin-bottom: var(--space-3); margin-left: calc(var(--space-3) * -1)">${icon('arrowLeft', 'sm')} Colecciones</a>
+      ${pageHeader({
+        title: html`<span class="flex"><span class="dot" style="width: 14px; height: 14px"></span>${collection.name}</span>`,
+        subtitle: [collection.description, `${plural(all.length, 'recurso', 'recursos')} · ${plural(categories.length, 'categoría', 'categorías')}`].filter(Boolean).join(' — '),
+        actions: html`
+          <button class="btn" data-action="category:create" data-collection="${collection.id}">${icon('tag', 'sm')} Categoría</button>
+          <button class="btn" data-action="collection:edit" data-id="${collection.id}" aria-label="Editar colección">${icon('edit', 'sm')}</button>
+          <button class="btn" data-action="collection:delete" data-id="${collection.id}" aria-label="Eliminar colección">${icon('trash', 'sm')}</button>
+          <button class="btn btn--primary" data-action="resource:create" data-collection="${collection.id}" data-category="${validCategoryIds.has(active) ? active : ''}">${icon('plus', 'sm')} Añadir recurso</button>
+        `,
+      })}
+    </div>
+  `;
+
+  if (!all.length && !categories.length) {
+    return html`${header}${emptyState({
+      iconName: 'folder',
+      title: 'Colección vacía',
+      text: 'Añade recursos y crea categorías (por ejemplo "Hooks", "Testing" o "Librerías") para organizarlos.',
+      action: html`<div class="flex">
+        <button class="btn btn--primary" data-action="resource:create" data-collection="${collection.id}">${icon('plus', 'sm')} Añadir recurso</button>
+        <button class="btn" data-action="category:create" data-collection="${collection.id}">${icon('tag', 'sm')} Nueva categoría</button>
+      </div>`,
+    })}`;
+  }
+
+  const tabs = html`
+    <div class="toolbar">
+      <nav class="chips toolbar__chips" aria-label="Categorías">
+        <a class="chip" href="${base}" aria-pressed="${active === 'all'}">Todas <span class="chip__count">${all.length}</span></a>
+        ${categories.map(
+          (c) => html`<a class="chip" href="${base}?category=${c.id}" aria-pressed="${active === c.id}">${c.name} <span class="chip__count">${countAll(c.id)}</span></a>`
+        )}
+        ${uncategorizedCount > 0 &&
+        html`<a class="chip" href="${base}?category=${UNCATEGORIZED}" aria-pressed="${active === UNCATEGORIZED}">Sin categoría <span class="chip__count">${uncategorizedCount}</span></a>`}
+      </nav>
+      <div class="toolbar__end">${sortSelect(state.filters.sort)}</div>
+    </div>
+  `;
+
+  let content;
+  if (active === 'all') {
+    const groups = categories.map((category, index) =>
+      groupSection({ category, resources: byCategory(category.id), index, total: categories.length, collectionId: collection.id })
+    );
+    const loose = byCategory(UNCATEGORIZED);
+    if (loose.length || !categories.length) groups.push(groupSection({ category: null, resources: loose, collectionId: collection.id }));
+    content = groups;
+  } else {
+    const list = byCategory(active);
+    content = list.length
+      ? resourceGrid(list)
+      : emptyState({
+          iconName: 'inbox',
+          title: state.query ? 'Sin resultados' : 'Categoría vacía',
+          compact: true,
+          action: html`<button class="btn" data-action="resource:create" data-collection="${collection.id}" data-category="${active === UNCATEGORIZED ? '' : active}">${icon('plus', 'sm')} Añadir recurso</button>`,
+        });
+  }
+
+  return html`${header}${tabs}${content}`;
+}

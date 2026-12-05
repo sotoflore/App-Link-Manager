@@ -1,0 +1,168 @@
+/* ==========================================================================
+   Design tokens — única fuente de verdad del sistema de diseño.
+   Los componentes consumen SOLO estas variables (nunca valores literales).
+   ========================================================================== */
+
+:root {
+  /* Tipografía */
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "Cascadia Code", Menlo, Consolas, monospace;
+
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.875rem;
+  --fs-md: 1rem;
+  --fs-lg: 1.125rem;
+  --fs-xl: 1.375rem;
+  --fs-2xl: 1.75rem;
+  --fs-3xl: 2.25rem;
+
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+
+  --lh-tight: 1.25;
+  --lh-normal: 1.5;
+
+  /* Espaciado (escala de 4px) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+
+  /* Radios */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --radius-full: 999px;
+
+  /* Movimiento */
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+
+  /* Layout */
+  --sidebar-width: 264px;
+  --topbar-height: 64px;
+  --content-max: 1180px;
+  --control-height: 40px;
+  --control-height-sm: 32px;
+
+  /* Capas */
+  --z-sticky: 20;
+  --z-sidebar: 40;
+  --z-overlay: 30;
+  --z-toast: 60;
+
+  /* ---------- Colores: tema claro ---------- */
+  color-scheme: light;
+  --color-bg: #f7f7f8;
+  --color-surface: #ffffff;
+  --color-surface-2: #f1f1f3;
+  --color-surface-hover: #ececef;
+  --color-border: #e4e4e7;
+  --color-border-strong: #d1d1d6;
+
+  --color-text: #18181b;
+  --color-text-muted: #52525b;
+  --color-text-subtle: #71717a;
+
+  --color-primary: #4f46e5;
+  --color-primary-hover: #4338ca;
+  --color-primary-soft: #eef2ff;
+  --color-on-primary: #ffffff;
+
+  --color-danger: #dc2626;
+  --color-danger-hover: #b91c1c;
+  --color-danger-soft: #fef2f2;
+  --color-success: #16a34a;
+  --color-favorite: #f59e0b;
+
+  --color-focus: rgb(79 70 229 / 0.35);
+  --color-backdrop: rgb(9 9 11 / 0.45);
+
+  --shadow-sm: 0 1px 2px rgb(16 16 20 / 0.06);
+  --shadow-md: 0 4px 12px rgb(16 16 20 / 0.08), 0 1px 3px rgb(16 16 20 / 0.06);
+  --shadow-lg: 0 20px 48px rgb(16 16 20 / 0.18);
+
+  /* Paleta de colecciones (identidad, no estado) */
+  --tone-slate: #64748b;
+  --tone-red: #ef4444;
+  --tone-orange: #f97316;
+  --tone-amber: #d97706;
+  --tone-green: #16a34a;
+  --tone-teal: #0d9488;
+  --tone-blue: #2563eb;
+  --tone-indigo: #4f46e5;
+  --tone-violet: #7c3aed;
+  --tone-pink: #db2777;
+
+  /* Grupos de tipo de recurso */
+  --group-learn: #2563eb;
+  --group-learn-soft: #eff6ff;
+  --group-dev: #059669;
+  --group-dev-soft: #ecfdf5;
+  --group-design: #c026d3;
+  --group-design-soft: #fdf4ff;
+  --group-other: #52525b;
+  --group-other-soft: #f4f4f5;
+}
+
+/* ---------- Colores: tema oscuro ---------- */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --color-bg: #0c0c0e;
+  --color-surface: #151518;
+  --color-surface-2: #1c1c20;
+  --color-surface-hover: #232328;
+  --color-border: #27272c;
+  --color-border-strong: #36363d;
+
+  --color-text: #f4f4f5;
+  --color-text-muted: #b4b4bc;
+  --color-text-subtle: #8b8b94;
+
+  --color-primary: #818cf8;
+  --color-primary-hover: #a5b4fc;
+  --color-primary-soft: rgb(129 140 248 / 0.14);
+  --color-on-primary: #0c0c0e;
+
+  --color-danger: #f87171;
+  --color-danger-hover: #fca5a5;
+  --color-danger-soft: rgb(248 113 113 / 0.12);
+  --color-success: #4ade80;
+  --color-favorite: #fbbf24;
+
+  --color-focus: rgb(129 140 248 / 0.45);
+  --color-backdrop: rgb(0 0 0 / 0.6);
+
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-md: 0 4px 12px rgb(0 0 0 / 0.4);
+  --shadow-lg: 0 20px 48px rgb(0 0 0 / 0.6);
+
+  --tone-slate: #94a3b8;
+  --tone-red: #f87171;
+  --tone-orange: #fb923c;
+  --tone-amber: #fbbf24;
+  --tone-green: #4ade80;
+  --tone-teal: #2dd4bf;
+  --tone-blue: #60a5fa;
+  --tone-indigo: #818cf8;
+  --tone-violet: #a78bfa;
+  --tone-pink: #f472b6;
+
+  --group-learn: #93c5fd;
+  --group-learn-soft: rgb(96 165 250 / 0.14);
+  --group-dev: #6ee7b7;
+  --group-dev-soft: rgb(52 211 153 / 0.12);
+  --group-design: #f0abfc;
+  --group-design-soft: rgb(232 121 249 / 0.12);
+  --group-other: #d4d4d8;
+  --group-other-soft: rgb(212 212 216 / 0.1);
+}
