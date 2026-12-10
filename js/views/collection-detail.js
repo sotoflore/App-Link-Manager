@@ -9,12 +9,16 @@ import { findById, getCategoriesOf, getResourcesOf, queryResources } from '../co
 import { sortSelect } from './resource-list.js';
 import { toneVar } from '../constants/collection-colors.js';
 import { plural } from '../utils/format.js';
+import { PAGE_SIZE, paginate, pagination } from '../components/pagination.js';
 
 const UNCATEGORIZED = 'none';
 
 function groupSection({ category, resources, collectionId, viewMode }) {
   const isReal = Boolean(category);
   const title = isReal ? category.name : 'Sin categoría';
+  // En la vista "Todas" cada categoría muestra sus primeros recursos; el resto, en su pestaña (paginada).
+  const shown = resources.slice(0, PAGE_SIZE);
+  const moreHref = `#/collections/${collectionId}?category=${isReal ? category.id : UNCATEGORIZED}`;
   return html`
     <section class="group" aria-label="${title}" data-drop="resource" data-collection="${collectionId}" data-category="${category?.id || ''}"
       ${isReal ? html`data-drag="category" data-id="${category.id}"` : ''}>
@@ -35,8 +39,10 @@ function groupSection({ category, resources, collectionId, viewMode }) {
       </header>
       <div class="group__body">
         ${resources.length
-          ? resourceGrid(resources, { mode: viewMode })
+          ? resourceGrid(shown, { mode: viewMode })
           : html`<p class="group__empty">Sin recursos en esta categoría. Arrastra aquí un recurso para moverlo.</p>`}
+        ${resources.length > shown.length &&
+        html`<a class="btn btn--ghost btn--sm group__more" href="${moreHref}">Ver los ${resources.length} recursos de ${title} ${icon('arrowRight', 'sm')}</a>`}
       </div>
     </section>
   `;
@@ -119,8 +125,9 @@ export function renderCollectionDetail(state, route) {
     content = html`<div class="groups" data-sort-container="category" data-collection="${collection.id}">${groups}</div>${looseGroup}`;
   } else {
     const list = byCategory(active);
+    const pageInfo = paginate(list, route.query.page);
     content = list.length
-      ? resourceGrid(list, { mode: state.viewMode })
+      ? html`${resourceGrid(pageInfo.items, { mode: state.viewMode })}${pagination(pageInfo, { path: `/collections/${collection.id}`, query: route.query })}`
       : emptyState({
           iconName: 'inbox',
           title: state.query ? 'Sin resultados' : 'Categoría vacía',

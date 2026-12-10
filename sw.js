@@ -10,7 +10,7 @@
  *
  * Sube VERSION cuando cambie la lista de archivos para limpiar cachés antiguas.
  */
-const VERSION = 'v2';
+const VERSION = 'v3';
 const SHELL_CACHE = `lm-shell-${VERSION}`;
 const ICON_CACHE = 'lm-favicons';
 const MAX_FAVICONS = 300;
@@ -51,6 +51,7 @@ const APP_SHELL = [
   './js/components/toast.js',
   './js/components/ui.js',
   './js/components/dnd.js',
+  './js/components/pagination.js',
   './js/constants/collection-colors.js',
   './js/constants/resource-types.js',
   './js/forms/form-helpers.js',

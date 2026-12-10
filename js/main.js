@@ -211,8 +211,15 @@ function bindGlobalEvents() {
   // Búsqueda global (con debounce para no re-renderizar en cada tecla).
   const applySearch = debounce((value) => {
     store.setState({ query: value });
-    const route = router.current?.name;
-    if (value && (route === 'dashboard' || route === 'notFound')) router.navigate('/resources');
+    const route = router.current;
+    if (value && (route?.name === 'dashboard' || route?.name === 'notFound')) router.navigate('/resources');
+    else if (route?.query.page) {
+      // Una búsqueda nueva empieza en la primera página.
+      const params = new URLSearchParams(route.query);
+      params.delete('page');
+      const [path] = location.hash.slice(1).split('?');
+      router.navigate(path + (params.size ? `?${params}` : ''));
+    }
   }, 150);
   searchEl.addEventListener('input', () => applySearch(searchEl.value.trim()));
   document.addEventListener('app:clear-search', () => (searchEl.value = ''));
@@ -301,7 +308,7 @@ function syncOfflineSnapshot() {
 
 /* ---------- Arranque ---------- */
 const actions = createActions({ router, onLogout: logout, toggleTheme: () => theme.toggle() });
-let lastRouteName = null;
+let lastPageKey = null;
 
 function init() {
   hydrateIcons();
@@ -334,9 +341,10 @@ function init() {
   router.onChange((route) => {
     sidebarControl.close();
     renderView();
-    // Cambiar de filtro (query) no debe mover el scroll; cambiar de página sí.
-    if (route.name !== lastRouteName) window.scrollTo({ top: 0 });
-    lastRouteName = route.name;
+    // Cambiar de filtro no debe mover el scroll; cambiar de sección o de página sí.
+    const pageKey = `${route.name}:${route.query.page || 1}`;
+    if (pageKey !== lastPageKey) window.scrollTo({ top: 0 });
+    lastPageKey = pageKey;
   });
 
   if (auth.isAuthenticated()) startApp();

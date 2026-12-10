@@ -61,11 +61,15 @@ function lookupDuplicate(url, excludeId) {
 export function createActions({ router, onLogout, toggleTheme }) {
   const currentPath = () => location.hash.slice(1).split('?')[0] || '/';
 
-  /** Los filtros de listado viven en la URL: son enlazables y sobreviven a recargas. */
+  /**
+   * Los filtros de listado viven en la URL: son enlazables y sobreviven a recargas.
+   * Cambiar un filtro vuelve a la primera página.
+   */
   const setQueryParam = (key, value) => {
     const params = new URLSearchParams(router.current?.query);
     if (value) params.set(key, value);
     else params.delete(key);
+    params.delete('page');
     const search = params.toString();
     router.navigate(currentPath() + (search ? `?${search}` : ''));
   };
@@ -251,7 +255,10 @@ export function createActions({ router, onLogout, toggleTheme }) {
     /* Filtros y vista */
     'filter:type': (el) => setQueryParam('type', el.dataset.value === 'all' ? '' : el.dataset.value),
     'filter:tag': (el) => setQueryParam('tag', el.dataset.value),
-    'filter:sort': (el) => setFilter({ sort: el.value }),
+    'filter:sort': (el) => {
+      setFilter({ sort: el.value });
+      setQueryParam('page', '');
+    },
     'filter:clear': () => {
       store.setState({ query: '' });
       document.dispatchEvent(new CustomEvent('app:clear-search'));

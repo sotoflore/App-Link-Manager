@@ -7,6 +7,7 @@ import { icon } from '../components/icons.js';
 import { pageHeader, emptyState, resourceGrid, chip, viewToggle, favicon } from '../components/ui.js';
 import { countByType, queryResources, getFavorites, getInbox, getBroken, SORT_OPTIONS } from '../core/selectors.js';
 import { getType } from '../constants/resource-types.js';
+import { paginate, pagination } from '../components/pagination.js';
 import { plural, formatRelative, getDomain, safeUrl } from '../utils/format.js';
 
 export const sortSelect = (current) => html`
@@ -33,7 +34,7 @@ function toolbar(base, { type, sort, tag }, viewMode) {
   `;
 }
 
-function renderList(state, route, { title, subtitle, base, empty, intro = '', actions = '', showMove = false, renderItems = null }) {
+function renderList(state, route, { path, title, subtitle, base, empty, intro = '', actions = '', showMove = false, renderItems = null }) {
   const tag = route.query.tag || '';
   const type = route.query.type || 'all';
   const filters = { query: state.query, type, sort: state.filters.sort, tag };
@@ -50,7 +51,11 @@ function renderList(state, route, { title, subtitle, base, empty, intro = '', ac
       text: filtered ? 'Prueba con otros términos o quita los filtros.' : '',
       action: html`<button class="btn" data-action="filter:clear">Limpiar filtros</button>`,
     });
-  else content = renderItems ? renderItems(results) : resourceGrid(results, { collectionsById, mode: state.viewMode, showMove });
+  else {
+    const pageInfo = paginate(results, route.query.page);
+    const items = renderItems ? renderItems(pageInfo.items) : resourceGrid(pageInfo.items, { collectionsById, mode: state.viewMode, showMove });
+    content = html`${items}${pagination(pageInfo, { path, query: route.query })}`;
+  }
 
   return html`
     ${pageHeader({
@@ -66,6 +71,7 @@ function renderList(state, route, { title, subtitle, base, empty, intro = '', ac
 
 export const renderResources = (state, route) =>
   renderList(state, route, {
+    path: '/resources',
     title: 'Recursos',
     subtitle: plural(state.resources.length, 'recurso guardado', 'recursos guardados'),
     base: state.resources,
@@ -83,6 +89,7 @@ export const renderResources = (state, route) =>
 export const renderFavorites = (state, route) => {
   const favorites = getFavorites(state);
   return renderList(state, route, {
+    path: '/favorites',
     title: 'Favoritos',
     subtitle: plural(favorites.length, 'recurso destacado', 'recursos destacados'),
     base: favorites,
@@ -97,6 +104,7 @@ export const renderFavorites = (state, route) => {
 export const renderInbox = (state, route) => {
   const inbox = getInbox(state);
   return renderList(state, route, {
+    path: '/inbox',
     title: 'Bandeja de entrada',
     subtitle: plural(inbox.length, 'recurso sin organizar', 'recursos sin organizar'),
     base: inbox,
@@ -135,6 +143,7 @@ function brokenRow(resource) {
 export const renderBroken = (state, route) => {
   const broken = getBroken(state);
   return renderList(state, route, {
+    path: '/broken',
     title: 'Links rotos',
     subtitle: broken.length ? plural(broken.length, 'link no responde', 'links no responden') : 'Todos tus links responden',
     base: broken,

@@ -8,6 +8,7 @@ import { pageHeader, emptyState, favicon } from '../components/ui.js';
 import { getTrashEntries, daysLeftInTrash, TRASH_DAYS } from '../core/selectors.js';
 import { toneVar } from '../constants/collection-colors.js';
 import { getDomain, formatRelative, plural } from '../utils/format.js';
+import { paginate, pagination } from '../components/pagination.js';
 
 const KIND_LABEL = { collection: 'Colección', category: 'Categoría', resource: 'Recurso' };
 
@@ -56,8 +57,9 @@ function trashRow(entry) {
   `;
 }
 
-export function renderTrash(state) {
+export function renderTrash(state, route) {
   const entries = getTrashEntries(state);
+  const pageInfo = paginate(entries, route.query.page);
   return html`
     ${pageHeader({
       title: 'Papelera',
@@ -67,7 +69,8 @@ export function renderTrash(state) {
     ${entries.length
       ? html`
           <p class="banner mb-5">${icon('clock', 'sm')}<span>Los elementos se eliminan definitivamente a los ${TRASH_DAYS} días. Restaurar una colección devuelve también sus categorías y los recursos que se eliminaron con ella.</span></p>
-          <div class="resource-list">${entries.map(trashRow)}</div>
+          <div class="resource-list">${pageInfo.items.map(trashRow)}</div>
+          ${pagination(pageInfo, { path: '/trash', query: route.query })}
         `
       : emptyState({ iconName: 'trash', title: 'La papelera está vacía', text: `Los recursos, categorías y colecciones que elimines se podrán recuperar durante ${TRASH_DAYS} días.` })}
   `;
