@@ -10,7 +10,7 @@
  *
  * Sube VERSION cuando cambie la lista de archivos para limpiar cachés antiguas.
  */
-const VERSION = 'v1';
+const VERSION = 'v2';
 const SHELL_CACHE = `lm-shell-${VERSION}`;
 const ICON_CACHE = 'lm-favicons';
 const MAX_FAVICONS = 300;
@@ -43,25 +43,31 @@ const APP_SHELL = [
   './js/services/offline-cache.js',
   './js/services/theme.js',
   './js/services/adapters/remote-adapter.js',
+  './js/services/import-export.js',
   './js/controllers/actions.js',
   './js/components/icons.js',
   './js/components/modal.js',
   './js/components/sidebar.js',
   './js/components/toast.js',
   './js/components/ui.js',
+  './js/components/dnd.js',
   './js/constants/collection-colors.js',
   './js/constants/resource-types.js',
   './js/forms/form-helpers.js',
   './js/forms/resource-form.js',
   './js/forms/collection-form.js',
   './js/forms/category-form.js',
+  './js/forms/move-form.js',
+  './js/forms/data-form.js',
   './js/utils/dom.js',
   './js/utils/format.js',
   './js/utils/validators.js',
+  './js/utils/url.js',
   './js/views/dashboard.js',
   './js/views/resource-list.js',
   './js/views/collections.js',
   './js/views/collection-detail.js',
+  './js/views/trash.js',
 ];
 
 self.addEventListener('install', (event) => {

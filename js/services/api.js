@@ -22,5 +22,6 @@ function getAdapter() {
 }
 
 export const api = {
-  call: async (action, payload) => getAdapter().call(action, payload),
+  /** @param {{ timeoutMs?: number }} [options] para operaciones lentas (importar, metadatos). */
+  call: async (action, payload, options) => getAdapter().call(action, payload, options),
 };

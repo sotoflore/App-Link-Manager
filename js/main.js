@@ -13,7 +13,9 @@ import { emptyState, skeletonGrid } from './components/ui.js';
 import { modal } from './components/modal.js';
 import { html, render, debounce, $ } from './utils/dom.js';
 import { renderDashboard } from './views/dashboard.js';
-import { renderResources, renderFavorites } from './views/resource-list.js';
+import { renderResources, renderFavorites, renderInbox, renderBroken } from './views/resource-list.js';
+import { renderTrash } from './views/trash.js';
+import { initDragAndDrop } from './components/dnd.js';
 import { renderCollections } from './views/collections.js';
 import { renderCollectionDetail } from './views/collection-detail.js';
 import { registerServiceWorker, setupInstallPrompt, watchConnection } from './pwa.js';
@@ -34,6 +36,9 @@ const VIEWS = {
   dashboard: { render: renderDashboard, title: 'Dashboard' },
   resources: { render: renderResources, title: 'Recursos' },
   favorites: { render: renderFavorites, title: 'Favoritos' },
+  inbox: { render: renderInbox, title: 'Bandeja de entrada' },
+  broken: { render: renderBroken, title: 'Links rotos' },
+  trash: { render: renderTrash, title: 'Papelera' },
   collections: { render: renderCollections, title: 'Colecciones' },
   collection: { render: renderCollectionDetail, title: 'Colección' },
 };
@@ -42,6 +47,9 @@ const router = createRouter([
   { name: 'dashboard', path: '/' },
   { name: 'resources', path: '/resources' },
   { name: 'favorites', path: '/favorites' },
+  { name: 'inbox', path: '/inbox' },
+  { name: 'broken', path: '/broken' },
+  { name: 'trash', path: '/trash' },
   { name: 'collections', path: '/collections' },
   { name: 'collection', path: '/collections/:id' },
 ]);
@@ -141,7 +149,13 @@ async function startApp() {
 function logout() {
   auth.clear();
   offlineCache.clear();
-  store.setState({ resources: [], collections: [], categories: [], status: 'idle' });
+  store.setState({
+    resources: [],
+    collections: [],
+    categories: [],
+    trash: { resources: [], collections: [], categories: [] },
+    status: 'idle',
+  });
   showLogin();
 }
 
@@ -216,15 +230,24 @@ function bindGlobalEvents() {
     }
   });
 
-  // Fallback de favicons: muestra la inicial si la imagen no carga.
+  // Imágenes que no cargan: el favicon muestra la inicial y las imágenes de portada desaparecen.
   document.addEventListener(
     'error',
     (event) => {
       const img = event.target;
-      if (img.tagName === 'IMG' && img.dataset.fallback) img.replaceWith(document.createTextNode(img.dataset.fallback));
+      if (img.tagName !== 'IMG') return;
+      if (img.dataset.fallback) img.replaceWith(document.createTextNode(img.dataset.fallback));
+      else if ('hideOnError' in img.dataset) {
+        const media = img.closest('.resource-card__media, .link-preview__image');
+        media?.closest('.resource-card')?.classList.remove('resource-card--media');
+        (media || img).remove();
+      }
     },
     true
   );
+
+  // Arrastrar y soltar: reordenar colecciones/categorías y mover recursos.
+  initDragAndDrop({ onSort: actions.handleSort, onDrop: actions.handleDrop });
 
   // Token caducado o revocado → volver al login.
   window.addEventListener('app:unauthorized', logout);
@@ -269,10 +292,10 @@ function syncOfflineSnapshot() {
   let last = {};
   store.subscribe((state) => {
     if (state.status !== 'ready' || state.offline) return;
-    const { resources, collections, categories } = state;
-    if (resources === last.resources && collections === last.collections && categories === last.categories) return;
-    last = { resources, collections, categories };
-    offlineCache.save({ resources, collections, categories }, auth.isPersistent());
+    const { resources, collections, categories, trash } = state;
+    if (resources === last.resources && collections === last.collections && categories === last.categories && trash === last.trash) return;
+    last = { resources, collections, categories, trash };
+    offlineCache.save({ resources, collections, categories, trash }, auth.isPersistent());
   });
 }
 

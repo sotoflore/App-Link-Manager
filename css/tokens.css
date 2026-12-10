@@ -83,6 +83,8 @@
   --color-danger-soft: #fef2f2;
   --color-success: #16a34a;
   --color-favorite: #f59e0b;
+  --color-warning: #b45309;
+  --color-warning-soft: #fffbeb;
 
   --color-focus: rgb(79 70 229 / 0.35);
   --color-backdrop: rgb(9 9 11 / 0.45);
@@ -102,6 +104,29 @@
   --tone-indigo: #4f46e5;
   --tone-violet: #7c3aed;
   --tone-pink: #db2777;
+  --tone-gray: #52525b;
+  --tone-stone: #78716c;
+  --tone-charcoal: #27272a;
+  --tone-sand: #a8895c;
+  --tone-brown: #8b5a2b;
+  --tone-maroon: #9f1239;
+  --tone-rose: #e11d48;
+  --tone-coral: #f0644a;
+  --tone-gold: #b8860b;
+  --tone-yellow: #ca8a04;
+  --tone-lime: #65a30d;
+  --tone-olive: #6b7f1f;
+  --tone-forest: #166534;
+  --tone-emerald: #059669;
+  --tone-cyan: #0891b2;
+  --tone-sky: #0284c7;
+  --tone-steel: #4a6fa5;
+  --tone-navy: #1e3a8a;
+  --tone-midnight: #312e81;
+  --tone-lavender: #8b7cc8;
+  --tone-purple: #9333ea;
+  --tone-plum: #86198f;
+  --tone-fuchsia: #c026d3;
 
   /* Grupos de tipo de recurso */
   --group-learn: #2563eb;
@@ -138,6 +163,8 @@
   --color-danger-soft: rgb(248 113 113 / 0.12);
   --color-success: #4ade80;
   --color-favorite: #fbbf24;
+  --color-warning: #fbbf24;
+  --color-warning-soft: rgb(251 191 36 / 0.12);
 
   --color-focus: rgb(129 140 248 / 0.45);
   --color-backdrop: rgb(0 0 0 / 0.6);
@@ -156,6 +183,29 @@
   --tone-indigo: #818cf8;
   --tone-violet: #a78bfa;
   --tone-pink: #f472b6;
+  --tone-gray: #a1a1aa;
+  --tone-stone: #a8a29e;
+  --tone-charcoal: #d4d4d8;
+  --tone-sand: #d6c4a0;
+  --tone-brown: #c99a6b;
+  --tone-maroon: #fda4af;
+  --tone-rose: #fb7185;
+  --tone-coral: #ff8a73;
+  --tone-gold: #e0b84c;
+  --tone-yellow: #facc15;
+  --tone-lime: #a3e635;
+  --tone-olive: #b5c26a;
+  --tone-forest: #86efac;
+  --tone-emerald: #34d399;
+  --tone-cyan: #22d3ee;
+  --tone-sky: #38bdf8;
+  --tone-steel: #9db7dd;
+  --tone-navy: #93c5fd;
+  --tone-midnight: #a5b4fc;
+  --tone-lavender: #c4b5fd;
+  --tone-purple: #c084fc;
+  --tone-plum: #d8a0dd;
+  --tone-fuchsia: #e879f9;
 
   --group-learn: #93c5fd;
   --group-learn-soft: rgb(96 165 250 / 0.14);

@@ -31,12 +31,23 @@ export function createStore(initialState) {
   };
 }
 
+const storedViewMode = () => {
+  try {
+    return localStorage.getItem('lm:view-mode') === 'compact' ? 'compact' : 'cards';
+  } catch {
+    return 'cards';
+  }
+};
+
 export const store = createStore({
   status: 'idle', // idle | loading | ready | error
   error: null,
+  // Solo elementos activos; lo eliminado vive en `trash` (ver data-service).
   resources: [],
   collections: [],
   categories: [],
+  trash: { resources: [], collections: [], categories: [] },
+  viewMode: storedViewMode(), // cards | compact
   query: '',
   offline: false, // true cuando se muestran datos de la copia local
   snapshotAt: null,

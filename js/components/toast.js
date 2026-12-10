@@ -7,6 +7,8 @@ const ICONS = { success: 'check', error: 'alert', info: 'alert' };
 function dismiss(el) {
   el.classList.add('is-leaving');
   el.addEventListener('transitionend', () => el.remove(), { once: true });
+  // Respaldo: sin transición (pestaña en segundo plano, movimiento reducido) no llega transitionend.
+  setTimeout(() => el.remove(), 500);
 }
 
 function show(message, type = 'info', duration = 3200, action = null) {
@@ -31,4 +33,6 @@ export const toast = {
   info: (message) => show(message, 'info'),
   /** Toast persistente con un botón de acción (p. ej. "Actualizar"). */
   action: (message, label, onClick) => show(message, 'info', 0, { label, onClick }),
+  /** Confirmación con botón "Deshacer" durante unos segundos. */
+  undo: (message, onUndo) => show(message, 'success', 6000, { label: 'Deshacer', onClick: onUndo }),
 };

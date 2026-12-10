@@ -19,9 +19,9 @@ function toApiError(body) {
 }
 
 export function createRemoteAdapter({ url, timeoutMs, getToken }) {
-  async function call(action, payload = {}) {
+  async function call(action, payload = {}, options = {}) {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    const timer = setTimeout(() => controller.abort(), options.timeoutMs || timeoutMs);
 
     let response;
     try {

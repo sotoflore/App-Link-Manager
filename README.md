@@ -31,11 +31,11 @@ Navegador (HTML/CSS/JS)  ──POST JSON {token, action, payload}──▶  Apps
 │   ├── pwa.js                  Registro del SW, botón de instalación, aviso de actualización, conexión
 │   ├── config.js               Constantes (prefijo de storage, timeout, host permitido)
 │   ├── core/                   store (estado reactivo), router (hash), selectors (consultas puras)
-│   ├── services/               auth (sesión: URL + clave), api + cliente HTTP, data-service, theme
+│   ├── services/               auth (sesión: URL + clave), api + cliente HTTP, data-service, import-export, theme
 │   ├── controllers/actions.js  Acciones de usuario por delegación de eventos [data-action]
-│   ├── views/                  Dashboard, Recursos, Favoritos, Colecciones, Detalle de colección
-│   ├── forms/                  Formularios de recurso, colección y categoría
-│   ├── components/             UI reutilizable (cards, modal, toast, sidebar, iconos)
+│   ├── views/                  Dashboard, Recursos, Favoritos, Bandeja, Links rotos, Papelera, Colecciones, Detalle
+│   ├── forms/                  Formularios de recurso, colección, categoría, organizar e importar/exportar
+│   ├── components/             UI reutilizable (cards, modal, toast, sidebar, iconos, arrastrar y soltar)
 │   ├── constants/              Tipos de recurso y colores de colección
 │   └── utils/                  DOM/plantillas seguras, formato, validaciones
 └── apps-script/Code.gs         Backend (copiar en Apps Script)
@@ -50,13 +50,22 @@ Navegador (HTML/CSS/JS)  ──POST JSON {token, action, payload}──▶  Apps
 - Accesible: `<dialog>` nativo, foco visible, `aria-*`, navegación por teclado, `prefers-reduced-motion`.
 
 **Funcionalidades**
-- Recursos con título, URL, descripción, tipo (27 tipos en 4 grupos: Aprendizaje, Desarrollo, Diseño, Otros), tags, colección, categoría y favorito.
+- Recursos con título, URL, descripción, imagen, tipo (27 tipos en 4 grupos: Aprendizaje, Desarrollo, Diseño, Otros), tags, colección, categoría y favorito.
 - El tipo se **sugiere automáticamente** a partir de la URL (YouTube → Video, GitHub → Repositorio, Figma → Diseño…).
-- Colecciones con color; dentro, **categorías** que puedes crear, renombrar, reordenar (↑ ↓) y eliminar.
-- Dashboard: totales, añadidos recientes, distribución por tipo, favoritos y colecciones.
+- **Metadatos automáticos**: al pegar una URL, el servidor lee la página y rellena título, descripción e imagen (`og:image`). El botón ✨ junto a la URL los vuelve a pedir.
+- **Detección de duplicados**: avisa si la URL ya está guardada (o en la papelera), ignorando `http/https`, `www.`, la barra final y parámetros de seguimiento (`utm_*`, `fbclid`, `gclid`…). Para guardarla igualmente se pulsa dos veces.
+- **Bandeja de entrada**: recursos sin colección, o sin categoría dentro de una colección que tiene categorías. Lo que guardas con "Compartir con" llega aquí. Botón **Organizar** para moverlos.
+- Colecciones con **33 colores** (claro y oscuro) o un **color personalizado**; dentro, **categorías**.
+- **Arrastrar y soltar** (ratón y táctil): reordena colecciones en el menú lateral y categorías dentro de una colección; arrastra un recurso desde su icono a otra categoría, a una colección del menú o a la bandeja. Con el teclado: foco en el asa ⠿ de una categoría y ↑/↓.
+- **Papelera**: lo eliminado se guarda 7 días; se puede restaurar (una colección vuelve con sus categorías y los recursos eliminados con ella), eliminar definitivamente o vaciar. Al eliminar un recurso aparece **Deshacer**.
+- **Links rotos**: una tarea diaria comprueba los links que no se han revisado en la última semana; los que dan 404, 410, 5xx o no responden aparecen en **Links rotos** (se pueden volver a comprobar o marcar como funcionales).
+- **Visitas**: cada clic en un link cuenta una visita. El dashboard muestra **Más visitados** y **Olvidados** (guardados hace más de 3 meses y sin abrir desde entonces). Ordenación por "Más visitados" y "Abiertos recientemente".
+- **Importar / exportar**: importa marcadores del navegador (HTML de Chrome, Edge, Firefox, Safari) respetando carpetas, a la bandeja o a una colección, omitiendo duplicados; exporta copia de seguridad JSON (reimportable), CSV y HTML de marcadores.
+- **Vista compacta**: alterna entre tarjetas y una lista densa (se recuerda en el dispositivo).
+- Dashboard: avisos (bandeja, links rotos), totales, añadidos recientes, distribución por tipo, más visitados, olvidados, favoritos y colecciones.
 - Búsqueda global (sin acentos), filtros por tipo y tag, ordenación.
 - Tema claro/oscuro, diseño responsive (sidebar deslizable en móvil).
-- Atajos: `/` buscar · `n` nuevo recurso · `Esc` cerrar modal.
+- Atajos: `/` buscar · `n` nuevo recurso · `Esc` cerrar modal o cancelar un arrastre.
 - **PWA**: instalable en escritorio y móvil, funciona sin conexión en modo lectura, accesos directos y "Compartir con" (ver abajo).
 
 ---
@@ -73,8 +82,8 @@ Navegador (HTML/CSS/JS)  ──POST JSON {token, action, payload}──▶  Apps
 3. Guarda (💾).
 
 ### 3. Ejecutar la configuración inicial y obtener tu token
-1. En la barra superior selecciona la función **`setup`** y pulsa **Ejecutar**.
-2. Google pedirá permisos: **Revisar permisos → tu cuenta → Configuración avanzada → Ir a (proyecto) → Permitir**. (Es tu propio script; el aviso es normal.)
+1. En la barra superior selecciona la función **`setup`** y pulsa **Ejecutar**. Crea las hojas e instala la tarea diaria (`dailyMaintenance`: vacía la papelera caducada y comprueba links).
+2. Google pedirá permisos: **Revisar permisos → tu cuenta → Configuración avanzada → Ir a (proyecto) → Permitir**. (Es tu propio script; el aviso es normal.) Además de la hoja, pide **conectarse a servicios externos** (para leer los metadatos de las páginas y comprobar links) y **ejecutarse cuando no estás presente** (la tarea diaria).
 3. Abre **Registro de ejecución**: verás `Tu token de acceso es: xxxxxxxx…`. **Cópialo y guárdalo** en un gestor de contraseñas.
    - También lo encuentras en **Configuración del proyecto (⚙️) → Propiedades del script → `API_TOKEN`**.
    - Si quieres tu propio token, edita ahí el valor de `API_TOKEN` (usa uno largo y aleatorio).
@@ -123,17 +132,22 @@ Es un sitio estático: súbelo a **GitHub Pages**, **Netlify** (arrastrar la car
 
 | Situación | Qué hacer |
 |---|---|
+| **Actualizar desde la versión anterior** | 1) Pega el nuevo `Code.gs`. 2) Ejecuta **`setup`** una vez y acepta los permisos nuevos (añade columnas a las hojas sin tocar tus datos e instala la tarea diaria). 3) **Implementar → Gestionar implementaciones → ✏️ → Versión: Nueva versión → Implementar**. |
 | Cambiaste `Code.gs` | **Implementar → Gestionar implementaciones → ✏️ Editar → Versión: Nueva versión → Implementar**. La URL no cambia. Si creas una *nueva implementación*, la URL sí cambia. |
 | Quieres cambiar el token | Ejecuta `rotateToken` y mira el registro. Vuelve a iniciar sesión en la app. |
 | "Demasiados intentos fallidos" | Espera 10 minutos o ejecuta `resetLockout`. |
 | Error "Respuesta inválida" | Revisa que la URL termine en `/exec` y que el acceso sea "Cualquier usuario". |
-| Backup | **Archivo → Hacer una copia** de la hoja, o descargarla como `.xlsx`. |
+| Backup | En la app: **Importar / exportar → Copia de seguridad (JSON)**. O en la hoja: **Archivo → Hacer una copia**. |
+| Comprobar links ahora | En el editor, ejecuta **`checkLinks`** (revisa los que llevan más de 7 días sin comprobarse). |
+| No se comprueban los links | Revisa en **Activadores (⏰)** que exista `dailyMaintenance`; si no, ejecuta `setup` o `installTriggers`. |
 
 ## Notas de seguridad
 - El token es la única llave: no lo publiques. Ni el token ni la URL están en el código; ambos se escriben en el login.
 - La app solo acepta URLs `https://script.google.com/…/exec`, así el token no puede enviarse a otro servidor por error.
 - "Recordar en este dispositivo" guarda el token en `localStorage`; desmárcalo en equipos compartidos (se usa `sessionStorage`).
 - Los favicons se cargan desde el servicio público de Google (`google.com/s2/favicons`), que recibe el dominio de cada link.
+- Las imágenes de portada (`og:image`) se cargan directamente desde el sitio de cada link, sin enviar la página de origen (`referrerpolicy="no-referrer"`).
+- Los metadatos y la comprobación de links los hace tu Apps Script (`UrlFetchApp`), no el navegador: los sitios ven una petición desde servidores de Google.
 - Límites de Apps Script (cuenta gratuita): ~20.000 llamadas/día, más que suficiente para uso personal. Cada operación tarda ~0,5–2 s.
 
 ## API (referencia)
@@ -144,8 +158,17 @@ Es un sitio estático: súbelo a **GitHub Pages**, **Netlify** (arrastrar la car
 | `auth.verify` | — |
 | `data.bootstrap` | — → `{ resources, collections, categories }` |
 | `resources.create` / `resources.update` | `{ id?, title, url, description, type, tags, favorite, collectionId, categoryId }` |
-| `resources.delete` | `{ id }` |
+| `resources.delete` | `{ id }` → a la papelera |
+| `resources.visit` | `{ id }` → suma una visita |
 | `collections.create` / `collections.update` | `{ id?, name, description, color }` |
-| `collections.delete` | `{ id, deleteResources? }` |
+| `collections.delete` | `{ id, deleteResources? }` → a la papelera con sus categorías |
+| `collections.reorder` / `categories.reorder` | `{ ids: [...] }` (orden completo) |
 | `categories.create` / `categories.update` | `{ id?, collectionId, name, order? }` |
-| `categories.delete` | `{ id }` (sus recursos pasan a "Sin categoría") |
+| `categories.delete` | `{ id }` → a la papelera (sus recursos quedan "Sin categoría" hasta restaurarla) |
+| `trash.restore` / `trash.purge` | `{ kind: 'resource' \| 'category' \| 'collection', id }` |
+| `trash.empty` | — |
+| `meta.fetch` | `{ url }` → `{ title, description, image, siteName }` |
+| `links.check` / `links.dismiss` | `{ id }` → comprueba ahora / marca como funcional |
+| `import.bulk` | `{ collections: [{ ref, name, color, categories: [{ ref, name }] }], categories: [{ ref, name, collectionId }], resources: [{ ..., collectionRef?, collectionId?, categoryRef?, categoryId? }] }` |
+
+`data.bootstrap` devuelve también lo que está en la papelera (`deletedAt` con fecha); la app lo separa.

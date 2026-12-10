@@ -1055,3 +1055,600 @@
     transform: translateY(8px);
   }
 }
+
+/* ==========================================================================
+   Organización: bandeja, arrastrar y soltar, vista compacta, papelera,
+   links rotos, importar/exportar.
+   ========================================================================== */
+
+/* ---------- Navegación: extras ---------- */
+button.nav-link {
+  width: 100%;
+  text-align: left;
+}
+
+.nav-link__count--badge:not(:empty) {
+  min-width: 20px;
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-full);
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  text-align: center;
+  font-weight: var(--fw-semibold);
+}
+
+.nav-link__count--danger:not(:empty) {
+  color: var(--color-danger);
+  font-weight: var(--fw-semibold);
+}
+
+.nav-link--collection {
+  position: relative;
+  padding-left: var(--space-5);
+}
+
+.nav-link__grip {
+  position: absolute;
+  left: 2px;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 24px;
+  color: var(--color-text-subtle);
+  cursor: grab;
+  touch-action: none;
+  opacity: 0;
+  transition: opacity var(--duration-fast) var(--ease);
+}
+
+.nav-link--collection:hover .nav-link__grip,
+[data-sort-container].is-sorting .nav-link__grip {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .nav-link__grip {
+    opacity: 0.6;
+  }
+}
+
+/* ---------- Arrastrar y soltar ---------- */
+[data-drag-handle] {
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.drag-handle {
+  cursor: grab;
+}
+
+.is-dnd,
+.is-dnd * {
+  cursor: grabbing !important;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.is-dragging {
+  opacity: 0.35;
+}
+
+.drag-ghost {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: 280px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-lg);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  pointer-events: none;
+  will-change: transform;
+}
+
+.drag-ghost span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.drag-ghost .favicon {
+  width: 24px;
+  height: 24px;
+}
+
+.drag-ghost .favicon img {
+  width: 16px;
+  height: 16px;
+}
+
+.drag-ghost .favicon__grip {
+  display: none;
+}
+
+/* Mientras se arrastra un recurso, se insinúan las zonas donde se puede soltar. */
+.is-dnd-resource [data-drop~="resource"] {
+  outline: 1px dashed var(--color-border-strong);
+  outline-offset: 4px;
+  border-radius: var(--radius-md);
+}
+
+[data-drop].is-drop-target {
+  outline: 2px dashed var(--color-primary);
+  outline-offset: 4px;
+  background: var(--color-primary-soft);
+  border-radius: var(--radius-md);
+}
+
+/* Favicon que hace de asa para arrastrar el recurso */
+.favicon--handle {
+  position: relative;
+  z-index: 1;
+  cursor: grab;
+}
+
+.favicon__grip {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: var(--color-surface-2);
+  color: var(--color-text-muted);
+  opacity: 0;
+  transition: opacity var(--duration-fast) var(--ease);
+}
+
+.favicon--handle:hover .favicon__grip {
+  opacity: 1;
+}
+
+/* Categorías: al reordenar se pliegan para que sea fácil soltarlas */
+.groups.is-sorting .group__body {
+  display: none;
+}
+
+.groups.is-sorting .group {
+  margin-top: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.groups.is-sorting .group__header {
+  margin-bottom: 0;
+}
+
+.groups + .group {
+  margin-top: var(--space-8);
+}
+
+.group__header .drag-handle {
+  margin-left: calc(var(--space-2) * -1);
+}
+
+.group__empty {
+  padding: var(--space-4);
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-md);
+  font-size: var(--fs-sm);
+  color: var(--color-text-subtle);
+  text-align: center;
+}
+
+/* ---------- Tarjeta con imagen ---------- */
+.resource-card__media {
+  margin: calc(var(--space-4) * -1) calc(var(--space-4) * -1) 0;
+  aspect-ratio: 1.91 / 1;
+  overflow: hidden;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  background: var(--color-surface-2);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.resource-card__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.resource-stat {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-left: auto;
+  font-size: var(--fs-xs);
+  color: var(--color-text-subtle);
+  font-variant-numeric: tabular-nums;
+}
+
+.badge--danger {
+  --badge-fg: var(--color-danger);
+  --badge-bg: var(--color-danger-soft);
+}
+
+/* ---------- Vista compacta (lista densa) ---------- */
+.resource-list {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.resource-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto auto;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 52px;
+  padding: var(--space-2) var(--space-4);
+  transition: background var(--duration-fast) var(--ease);
+}
+
+.resource-row + .resource-row {
+  border-top: 1px solid var(--color-border);
+}
+
+.resource-row:first-child {
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+
+.resource-row:last-child {
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+}
+
+.resource-row:hover {
+  background: var(--color-surface-hover);
+}
+
+.resource-row .favicon {
+  width: 32px;
+  height: 32px;
+}
+
+.resource-row__main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.resource-row__title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+}
+
+.resource-row__domain {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-xs);
+  color: var(--color-text-subtle);
+}
+
+.resource-row__meta {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: 360px;
+  overflow: hidden;
+}
+
+.resource-row__date {
+  font-size: var(--fs-xs);
+  color: var(--color-text-subtle);
+  white-space: nowrap;
+}
+
+.resource-row__actions {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.resource-row:hover .resource-card__actions .icon-btn,
+.resource-row:focus-within .resource-card__actions .icon-btn {
+  opacity: 1;
+}
+
+@media (max-width: 719px) {
+  .resource-row {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  .resource-row__meta,
+  .resource-row__date {
+    display: none;
+  }
+
+  .resource-row--broken,
+  .resource-list .resource-row:has(.resource-row__actions--visible) {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .resource-row__actions--visible {
+    grid-column: 1 / -1;
+    justify-content: flex-end;
+  }
+}
+
+/* Selector de vista (tarjetas / lista) */
+.segmented {
+  display: inline-flex;
+  padding: 2px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.segmented__btn {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 26px;
+  border-radius: calc(var(--radius-md) - 2px);
+  color: var(--color-text-subtle);
+}
+
+.segmented__btn:hover {
+  color: var(--color-text);
+}
+
+.segmented__btn[aria-pressed="true"] {
+  background: var(--color-surface-2);
+  color: var(--color-text);
+  box-shadow: var(--shadow-sm);
+}
+
+/* ---------- Avisos ---------- */
+.attention-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-bottom: var(--space-6);
+}
+
+.attention {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  font-size: var(--fs-sm);
+  transition: filter var(--duration-fast) var(--ease);
+}
+
+.attention span {
+  flex: 1;
+}
+
+.attention:hover {
+  filter: brightness(0.97);
+}
+
+.attention--info {
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.attention--danger {
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: var(--color-warning-soft);
+  color: var(--color-warning);
+  font-size: var(--fs-sm);
+}
+
+.notice--strong {
+  border-color: var(--color-warning);
+}
+
+.notice > .icon {
+  margin-top: 2px;
+}
+
+.notice__body {
+  flex: 1;
+  min-width: 0;
+  color: var(--color-text);
+}
+
+.notice__meta {
+  font-size: var(--fs-xs);
+  color: var(--color-text-muted);
+}
+
+/* ---------- Vista previa del link (formulario) ---------- */
+.link-preview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.link-preview:not(:has(> :not([hidden]))) {
+  display: none;
+}
+
+.link-preview__status {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--fs-xs);
+  color: var(--color-text-muted);
+}
+
+.link-preview__image {
+  position: relative;
+  max-width: 320px;
+  aspect-ratio: 1.91 / 1;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-2);
+}
+
+.link-preview__image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.link-preview__remove {
+  position: absolute;
+  top: var(--space-1);
+  right: var(--space-1);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.spinner {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+/* ---------- Color personalizado de colección ---------- */
+.swatch--custom span {
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: conic-gradient(#ef4444, #f59e0b, #84cc16, #10b981, #06b6d4, #3b82f6, #8b5cf6, #ec4899, #ef4444);
+}
+
+.swatch--custom.has-color span {
+  background: var(--tone);
+}
+
+.swatch--custom .icon {
+  filter: drop-shadow(0 0 1px rgb(0 0 0 / 0.6));
+}
+
+.swatch .swatch__picker {
+  pointer-events: none;
+}
+
+/* ---------- Importar / exportar ---------- */
+.data-dialog {
+  gap: var(--space-5);
+}
+
+.data-dialog__title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--fs-md);
+}
+
+.data-dialog__exports {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.divider {
+  border: 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.dropzone {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-6) var(--space-4);
+  border: 2px dashed var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  color: var(--color-text-muted);
+  font-size: var(--fs-sm);
+  text-align: center;
+  cursor: pointer;
+  transition: all var(--duration-fast) var(--ease);
+}
+
+.dropzone:hover,
+.dropzone.is-over {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.dropzone input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.dropzone:focus-within {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.choices {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  border: 0;
+  padding: 0;
+}
+
+.choice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  font-size: var(--fs-sm);
+  cursor: pointer;
+}
+
+.choice input {
+  margin-top: 3px;
+  accent-color: var(--color-primary);
+}
+
+.choice:has(input:checked) {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
+
+.choice__hint {
+  display: block;
+  font-size: var(--fs-xs);
+  color: var(--color-text-muted);
+}
+
+code {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+}

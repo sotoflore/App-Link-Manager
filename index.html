@@ -51,6 +51,7 @@
           <ul class="login__features" role="list">
             <li><span data-icon="folder" data-size="sm"></span> Colecciones y categorías a tu medida</li>
             <li><span data-icon="star" data-size="sm"></span> Favoritos siempre a mano</li>
+            <li><span data-icon="inbox" data-size="sm"></span> Bandeja de entrada para lo que aún no has ordenado</li>
             <li><span data-icon="search" data-size="sm"></span> Búsqueda instantánea en toda tu biblioteca</li>
           </ul>
         </div>
@@ -115,6 +116,10 @@
           <a class="nav-link" href="#/" data-route="dashboard">
             <span data-icon="home"></span><span class="nav-link__label">Dashboard</span>
           </a>
+          <a class="nav-link" href="#/inbox" data-route="inbox" data-drop="resource" data-collection="" data-category="">
+            <span data-icon="inbox"></span><span class="nav-link__label">Bandeja de entrada</span>
+            <span class="nav-link__count nav-link__count--badge" data-count="inbox"></span>
+          </a>
           <a class="nav-link" href="#/resources" data-route="resources">
             <span data-icon="layers"></span><span class="nav-link__label">Recursos</span>
             <span class="nav-link__count" data-count="resources"></span>
@@ -135,8 +140,22 @@
               <span data-icon="plus" data-size="sm"></span>
             </button>
           </h2>
-          <div id="sidebar-collections" class="stack" style="gap: var(--space-1)"></div>
+          <div id="sidebar-collections"></div>
         </section>
+
+        <nav class="sidebar__section" aria-label="Mantenimiento">
+          <a class="nav-link" href="#/broken" data-route="broken" hidden>
+            <span data-icon="linkOff"></span><span class="nav-link__label">Links rotos</span>
+            <span class="nav-link__count nav-link__count--danger" data-count="broken"></span>
+          </a>
+          <a class="nav-link" href="#/trash" data-route="trash">
+            <span data-icon="trash"></span><span class="nav-link__label">Papelera</span>
+            <span class="nav-link__count" data-count="trash"></span>
+          </a>
+          <button class="nav-link" type="button" data-action="data:open">
+            <span data-icon="database"></span><span class="nav-link__label">Importar / exportar</span>
+          </button>
+        </nav>
 
         <button class="btn btn--block sidebar__install" type="button" id="install-btn" hidden>
           <span data-icon="download" data-size="sm"></span> Instalar aplicación
