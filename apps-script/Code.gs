@@ -341,7 +341,12 @@ const Meta = {
         headers: { 'User-Agent': 'Mozilla/5.0 (compatible; LinkManager/1.0)', 'Accept-Language': 'es,en;q=0.8' },
       });
     } catch (err) {
-      throw appError_('META_FAILED', 'No se pudo acceder a la página');
+      const detail = String((err && err.message) || err);
+      // Sin el permiso "conectarse a servicios externos" UrlFetchApp falla siempre.
+      if (/permission|permiso|authoriz|autoriz/i.test(detail)) {
+        throw appError_('META_FAILED', 'Falta autorizar el acceso a páginas externas: en el editor de Apps Script ejecuta "setup", acepta los permisos y publica una nueva versión.');
+      }
+      throw appError_('META_FAILED', 'No se pudo acceder a la página: ' + detail.slice(0, 200));
     }
     const contentType = String(headerValue_(response.getHeaders(), 'Content-Type'));
     if (response.getResponseCode() >= 400) throw appError_('META_FAILED', 'La página respondió con error ' + response.getResponseCode());
@@ -938,6 +943,20 @@ function setup() {
 function rotateToken() {
   PropertiesService.getScriptProperties().deleteProperty('API_TOKEN');
   setup();
+}
+
+/**
+ * Diagnóstico: ejecútala desde el editor para ver en el registro qué devuelve
+ * la lectura de metadatos (y, si falla, el motivo exacto).
+ */
+function testMeta() {
+  const url = 'https://github.com';
+  try {
+    Logger.log('Respuesta HTTP: ' + UrlFetchApp.fetch(url, { muteHttpExceptions: true }).getResponseCode());
+    Logger.log('Metadatos: ' + JSON.stringify(Meta.fetch(url)));
+  } catch (err) {
+    Logger.log('Error: ' + (err && err.message ? err.message : err));
+  }
 }
 
 /** Desbloquea el acceso si se superó el límite de intentos. */
